@@ -72,7 +72,7 @@
   .wl .bd b { display: block; color: #3b3226; font-size: 15px; margin-bottom: 8px; }
   .wl .bd p { margin: 0; font-size: 13px; line-height: 1.6; color: #3b3226; }
   .wl .ft { text-align: left; }
-  .wl .ft .note { font-size: 11px; margin-top: 10px; }
+  .wl .ft .note { font-size: 11px; margin-top: 10px; color: #e02424; }
   .inp { flex: none; height: 50px; background: #fff; border-top: 1px solid #ddd; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #aaa; font-size: 14px; }
   .inp span { flex: 1; background: #f1f2f4; border-radius: 999px; padding: 8px 14px; }
   /* お客様のご登録（LINEの中で開く画面） */
@@ -159,7 +159,7 @@ function items() {
 }
 function nextBtn(mode) {
   return mode === 'a' ? { go: 'zoom', label: 'Zoomの日時を選ぶ', color: '#b8913f', note: '' }
-    : { go: 'apply', label: '積立申込サイトを開く', color: '#06c755', note: '担当アドバイザーと一緒に入力してください' };
+    : { go: 'apply', label: '積立申込サイトを開く', color: '#06c755', note: '準備がそろったらお申込みください（そろっていなくても申し込めます）' };
 }
 var FX = 0;
 function listHtml(title, sub, mode) {
@@ -180,7 +180,7 @@ function listHtml(title, sub, mode) {
     return '<div class="it' + (done ? ' done' : '') + '" id="' + id + '_r' + x.i + '"><div class="l">' + t + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '</div>' + right + '</div>';
   }).join('');
   var nb = nextBtn(mode);
-  var foot = '<div class="cnt' + (all ? ' all' : '') + '" id="' + id + '_cnt">' + (all ? (nb.go === 'zoom' ? 'すべて準備できました。下のボタンから日時を選んでください。' : 'すべて準備できました。当日はよろしくお願いいたします。') : '準備できたもの ' + n + ' / ' + list.length) + '</div>' +
+  var foot = '<div class="cnt' + (all ? ' all' : '') + '" id="' + id + '_cnt">' + (all ? (nb.go === 'zoom' ? 'すべて準備できました。下のボタンから日時を選んでください。' : 'すべて準備できました。下のボタンからお申込みください。') : '準備できたもの ' + n + ' / ' + list.length) + '</div>' +
     '<button class="fbtn" type="button" id="' + id + '_btn" data-go="' + nb.go + '" style="background:' + nb.color + '">' + nb.label + '</button>' +
     (nb.note ? '<div class="note" id="' + id + '_note">' + nb.note + '</div>' : '');
   return '<div class="bub" id="' + id + '"><div class="hd"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="bd">' + rows + '</div><div class="ft">' + foot + '</div></div>';
@@ -226,7 +226,7 @@ function go(where) {
   if (where === 'liff') { $('lf').src = 'liff.html'; $('liff').classList.add('on'); return; }
   var t = where === 'zoom'
     ? ['Zoomの日時を選ぶ', 'ここで、Zoomの日時を選ぶ予約のページが開きます', '本物では、サポート担当とのZoomの日時を選んで予約します。予約すると、予約の内容がLINEに届きます。（練習用はここまでです）']
-    : ['積立申込サイト', 'ここで、積立申込サイトが開きます', '本物では、お名前・担当・紹介者が入った状態で開きます。担当アドバイザーと一緒に入力してください。（練習用はここまでです）'];
+    : ['積立申込サイト', 'ここで、積立申込サイトが開きます', '本物では、お名前・担当・紹介者が入った状態で開きます。（練習用はここまでです）'];
   $('stubTitle').textContent = t[0]; $('stubH').textContent = t[1]; $('stubP').textContent = t[2];
   $('stub').classList.add('on');
 }
@@ -238,7 +238,7 @@ var pendingMsg = null;
 window.demoRegistered = function (r) {
   // 本物と同じ順：準備リストが届いてから、登録画面がトークにお名前を送る
   E = { name: r.name, intro: r.intro, adv: r.adv, passport: r.passport, benef: r.benef, docs: r.docs, mode: r.mode, checks: [false, false, false, false, false, false, false], sel: ['', ''] };
-  var sub = E.mode === 'b' ? '担当アドバイザーと一緒に、下のボタンから申込フォームを入力してください' : 'このあと、Zoomの日時を選んでください';
+  var sub = E.mode === 'b' ? '準備がそろったら、下の「積立申込サイトを開く」からお申込みください' : 'このあと、Zoomの日時を選んでください';
   addRow(listHtml(E.name + '様　ご登録ありがとうございます。お申込みまでにご準備ください', sub, E.mode));
 };
 window.demoUserMsg = function (text) { if (text) say(text); };

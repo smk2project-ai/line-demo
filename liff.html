@@ -202,7 +202,7 @@
     </div>
     <form>
       <span class="lbl">お申込みの進め方</span>
-      <label class="opt"><input type="radio" name="mode" value="b"><b>今から担当アドバイザーと申込フォームを入力する</b><small id="enBDesc">このあと積立申込サイトを開きます。入力のあと、本申込の前に確認のZoomを予約します</small></label>
+      <label class="opt"><input type="radio" name="mode" value="b"><b>積立申込サイトから申し込む</b><small id="enBDesc">準備がそろったら、積立申込サイトからお申込みください（そろっていなくても申し込めます）。入力のあと、本申込の前に確認のZoomを予約します</small></label>
       <label class="opt"><input type="radio" name="mode" value="a"><b>Zoomでまとめて申し込む</b><small>サポート担当と一緒に、入力からお支払い・本申込まで（約60分）</small></label>
       <label class="opt" id="enCOpt" hidden><input type="radio" name="mode" value="c"><b>準備をしてから、担当アドバイザーと日時を決めて入力する</b><small id="enCDesc">LINEに届く準備リストを確かめてから、担当アドバイザーと申込フォームを入力する日時を予約します。入力のあと、本申込の前に確認のZoomを予約します</small></label>
     </form>
@@ -312,7 +312,7 @@
     if (!qs.get('m')) en.mode = 'b';
     if (!en.a && !en.z) en.z = '0';
     // 確認Zoomなしのアドバイザー（z=0）は、B・Cの説明からZoomを外す（11/19）
-    if (en.z === '0') { $('enBDesc').textContent = 'このあと積立申込サイトを開いて、担当アドバイザーと一緒に入力します'; $('enCDesc').textContent = 'LINEに届く準備リストを確かめてから、担当アドバイザーと申込フォームを入力する日時を予約します'; }
+    if (en.z === '0') { $('enBDesc').textContent = '準備がそろったら、積立申込サイトからお申込みください（そろっていなくても申し込めます）'; $('enCDesc').textContent = 'LINEに届く準備リストを確かめてから、担当アドバイザーと申込フォームを入力する日時を予約します'; }
     return post({ action: 'entryInfo', r: en.r, a: en.a, m: en.mode, idToken: liff.getIDToken() }).then(function (r) {
       if (!r.ok) return fail(r.error);
       if (r.advs) { en.advsBase = r.advs; en.advs = r.advs; }   // QRなし：担当アドバイザーをお客様が選ぶ（12/1）
