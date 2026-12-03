@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公式LINEのご登録（練習用）</title>
+<meta name="robots" content="noindex">
+<!--
+  練習用デモ：友だち追加 → お客様のご登録 → 準備リスト の流れを、本物と同じ画面で試せる。
+  トークの画面はこのページで作った見本。「お客様のご登録」の画面は本物（web/line/index.html）から build_demo.py で作った liff.html。
+  どこにも登録しない・LINEも送らない。準備リストの中身は custline Entry.js（entryItems_・entryFlex_）と同じ決まりで作る。
+  #shot=名前 で開くと、動画用にその場面まで自動で進めて、高さいっぱいに並べる（manual_src/line_video/shoot.py）。
+-->
+<style>
+  :root { --green: #06c755; --gold: #b8913f; --ink: #222; --sub: #888; --talk: #8ba5cc; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; background: #e9ecef; color: var(--ink); }
+  .page { max-width: 760px; margin: 0 auto; padding: 18px 16px 30px; display: flex; gap: 22px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  .about { flex: 1 1 260px; max-width: 320px; }
+  .about h1 { font-size: 20px; margin: 4px 0 8px; }
+  .about p { font-size: 14px; line-height: 1.75; color: #444; margin: 0 0 10px; }
+  .badge { display: inline-block; background: #ffe7b3; color: #7a5200; font-weight: 700; font-size: 12px; border-radius: 999px; padding: 3px 10px; }
+  .about ol { padding-left: 1.3em; margin: 0 0 12px; font-size: 14px; line-height: 1.8; color: #444; }
+  .reset { border: 1px solid #c9ced4; background: #fff; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .phone { width: 390px; max-width: 100%; height: 780px; background: #fff; border-radius: 28px; overflow: hidden; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,.18); border: 8px solid #1d2430; flex: none; }
+  @media (max-width: 480px) {
+    .page { padding: 0; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; height: 100vh; height: 100dvh; }
+    .about { flex: none; max-width: none; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .about h1 { font-size: 16px; margin: 0; }
+    .about p { flex-basis: 100%; font-size: 12.5px; margin: 0; line-height: 1.6; }
+    .about ol, .about .more { display: none; }
+    .reset { margin-left: auto; padding: 5px 10px; font-size: 13px; }
+    .phone { flex: 1; width: 100%; height: auto; min-height: 0; border-radius: 0; border: 0; box-shadow: none; }
+  }
+  /* トーク */
+  .talk { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--talk); }
+  .bar { flex: none; height: 52px; background: #283a55; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 700; font-size: 15px; }
+  .bar .back { font-size: 22px; font-weight: 400; opacity: .9; }
+  .bar .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msgs { flex: 1; overflow-y: auto; padding: 12px 10px 16px; }
+  .day { text-align: center; margin: 2px 0 12px; }
+  .day span { background: rgba(0,0,0,.18); color: #fff; font-size: 11px; border-radius: 999px; padding: 3px 10px; }
+  .row { display: flex; gap: 8px; margin: 0 0 12px; align-items: flex-start; }
+  .row.me { justify-content: flex-end; }
+  .av { width: 36px; height: 36px; border-radius: 50%; flex: none; background: #fff url(icon.jpg) center/cover; }
+  .tm { font-size: 10px; color: rgba(255,255,255,.9); align-self: flex-end; white-space: nowrap; }
+  .txt { max-width: 250px; background: #fff; border-radius: 16px; padding: 9px 12px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .me .txt { background: #8de055; }
+  .bub { width: 268px; background: #fff; border-radius: 16px; overflow: hidden; flex: none; }
+  .bub .hd { background: #f7f5ee; padding: 14px 16px; }
+  .bub .hd b { display: block; font-size: 15px; color: #3b3226; line-height: 1.45; }
+  .bub .hd small { display: block; font-size: 11.5px; color: #7a6f60; margin-top: 6px; line-height: 1.5; }
+  .bub .bd { padding: 4px 14px 6px; }
+  .it { display: flex; gap: 8px; align-items: center; margin: 12px 0 0; }
+  .it .l { flex: 1; min-width: 0; }
+  .it .t { font-weight: 700; font-size: 13px; line-height: 1.45; }
+  .it.done .t { color: #888; }
+  .it .d { font-size: 10.5px; color: #888; line-height: 1.45; margin-top: 1px; }
+  .it.col { display: block; }
+  .gb { border: 0; background: var(--green); color: #fff; font: inherit; font-weight: 700; border-radius: 8px; cursor: pointer; }
+  .ok { width: 84px; flex: none; font-size: 13px; padding: 9px 2px; }
+  .docs { display: flex; gap: 6px; margin-top: 7px; }
+  .docs .gb { flex: 1; font-size: 12px; padding: 9px 2px; }
+  .zumi { width: 40px; text-align: right; color: var(--green); font-size: 12px; flex: none; }
+  .ft { padding: 10px 14px 14px; text-align: center; }
+  .ft .cnt { font-size: 13px; color: #7a6f60; }
+  .ft .cnt.all { color: var(--green); font-weight: 700; }
+  .ft .note { font-size: 11px; color: #7a6f60; margin-top: 8px; line-height: 1.5; }
+  .fbtn { display: block; width: 100%; margin-top: 10px; border: 0; border-radius: 8px; padding: 10px; font: inherit; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; }
+  .wl .bd { padding: 16px 16px 4px; }
+  .wl .bd b { display: block; color: #3b3226; font-size: 15px; margin-bottom: 8px; }
+  .wl .bd p { margin: 0; font-size: 13px; line-height: 1.6; color: #3b3226; }
+  .wl .ft { text-align: left; }
+  .wl .ft .note { font-size: 11px; margin-top: 10px; }
+  .inp { flex: none; height: 50px; background: #fff; border-top: 1px solid #ddd; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #aaa; font-size: 14px; }
+  .inp span { flex: 1; background: #f1f2f4; border-radius: 999px; padding: 8px 14px; }
+  /* お客様のご登録（LINEの中で開く画面） */
+  .liff { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; transform: translateY(100%); transition: transform .3s ease; }
+  .liff.on { transform: none; }
+  .lbar { flex: none; height: 46px; display: flex; align-items: center; border-bottom: 1px solid #eee; font-weight: 700; font-size: 15px; }
+  .lbar button { width: 46px; height: 46px; border: 0; background: none; font-size: 22px; cursor: pointer; color: #333; }
+  .lbar span { flex: 1; text-align: center; margin-right: 46px; }
+  .liff iframe { flex: 1; border: 0; width: 100%; }
+  .stub { position: absolute; inset: 0; display: none; flex-direction: column; background: #f7f5ee; }
+  .stub.on { display: flex; }
+  .stub .in { padding: 40px 26px; text-align: center; }
+  .stub h2 { font-size: 18px; margin: 0 0 14px; }
+  .stub p { font-size: 14px; line-height: 1.8; color: #555; margin: 0 0 14px; }
+  .stub .fbtn { background: var(--green); }
+  /* 動画用（#shot=）：高さいっぱいに並べる */
+  body.shot { background: #fff; }
+  body.shot .page { padding: 0; display: block; max-width: none; height: auto; }
+  body.shot .about { display: none; }
+  body.shot .phone { width: 390px; height: auto; border: 0; border-radius: 0; box-shadow: none; }
+  body.shot .talk, body.shot .liff { position: static; transform: none; }
+  body.shot .talk, body.shot .stub { min-height: 844px; }
+  body.shot .msgs { overflow: visible; }
+  body.shot .liff:not(.on), body.shot.l .talk { display: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="about">
+    <span class="badge">練習用</span>
+    <h1>公式LINEのご登録</h1>
+    <p>友だち追加したあとの流れを試せます。入力しても<b>どこにも登録されず、LINEも届きません</b>。</p>
+    <ol class="more">
+      <li>トークの「お客様のご登録」を押す</li>
+      <li>お名前・ご紹介者・担当アドバイザー・3つの質問</li>
+      <li>トークに届く準備リストで「準備できた」を押す</li>
+      <li>「積立申込サイトを開く」で申込へ</li>
+    </ol>
+    <p class="more">ご紹介者は「鈴木」か「Z-012」と入れると見本の人が出ます。</p>
+    <button class="reset" type="button" id="reset">最初からやり直す</button>
+  </div>
+  <div class="phone" id="phone">
+    <div class="talk" id="talk">
+      <div class="bar"><span class="back">‹</span><span class="nm">ご契約者様専用サポート【公式LINE】</span></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="inp"><span>メッセージを入力</span></div>
+    </div>
+    <div class="liff" id="liff">
+      <div class="lbar"><button type="button" id="liffX" aria-label="閉じる">×</button><span>お客様のご登録</span></div>
+      <iframe id="lf" title="お客様のご登録"></iframe>
+    </div>
+    <div class="stub" id="stub">
+      <div class="lbar"><button type="button" id="stubX" aria-label="閉じる">×</button><span id="stubTitle"></span></div>
+      <div class="in"><h2 id="stubH"></h2><p id="stubP"></p><button class="fbtn" type="button" id="stubBack">トーク画面へ戻る</button></div>
+    </div>
+  </div>
+</div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- 準備リスト（custline Entry.js と同じ決まり） ---------- */
+var DOCS = { P: 'パスポート', L: '運転免許証', M: 'マイナンバーカード', J: '住民票' };
+var NOTE = { L: '表と裏', M: '表と裏', J: '3ヶ月以内' };
+var E = null;      // 登録した内容 {name, intro, adv, passport, benef, docs, mode, checks[7], sel['','']}
+function opts(i) {
+  var base = i === 0 ? (E.passport === 'はい' ? ['P'] : ['L', 'M']) : ['L', 'J', 'M'];
+  var other = E.sel[1 - i];
+  return base.filter(function (k) { return k !== other; });
+}
+function items() {
+  var pass = E.passport === 'はい', b = E.benef;
+  var docs = [!pass ? '署名証明書' : '', b === 'しない' ? '受益者指定申請書' : ''].filter(Boolean);
+  var it = [
+    { i: 0, t: '身分証明書', d: pass ? 'パスポート' : '運転免許証かマイナンバーカード（表と裏）', docs: opts(0) },
+    { i: 1, t: '住所証明書', d: '身分証明書とは別の書類。運転免許証・住民票（3ヶ月以内）・マイナンバーカード（表と裏）のどれか1つ', docs: opts(1) },
+    { i: 2, t: 'クレジットカード・銀行口座', d: 'デビットカードも可。銀行名・支店の住所・口座番号など' },
+    { i: 3, t: '業務委託契約料 22,000円', d: 'クレジットカードか銀行振込' }
+  ];
+  if (b !== 'しない') it.push({ i: 4, t: '受益者の情報', d: (b === 'あとで' ? '設定する場合だけ。' : '') + 'お名前（漢字・ローマ字）・生年月日・身分証明書の番号・発行日・有効期限' });
+  it.push({ i: 5, t: 'マイナンバー（12桁）', d: 'LINEには送らず、お手元にご用意ください' });
+  if (docs.length) it.push({ i: 6, t: docs.join('・'), d: E.docs === 'PDF' ? 'LINEでお送りします。印刷して記入してください' : '担当アドバイザーから受け取ってください' });
+  return it;
+}
+function nextBtn(mode) {
+  return mode === 'a' ? { go: 'zoom', label: 'Zoomの日時を選ぶ', color: '#b8913f', note: '' }
+    : { go: 'apply', label: '積立申込サイトを開く', color: '#06c755', note: '担当アドバイザーと一緒に入力してください' };
+}
+var FX = 0;
+function listHtml(title, sub, mode) {
+  var id = 'fx' + (++FX), list = items();
+  var n = list.filter(function (x) { return E.checks[x.i]; }).length, all = n === list.length;
+  var rows = list.map(function (x) {
+    var done = E.checks[x.i], chosen = x.docs ? E.sel[x.i] : '';
+    var one = done ? chosen : x.docs && x.docs.length === 1 ? x.docs[0] : '';
+    var desc = one ? DOCS[one] + (NOTE[one] ? '（' + NOTE[one] + '）' : '') + (!done && x.i === 0 && one !== 'P' ? '。住所証明書と別の書類' : '') : x.d;
+    var t = '<div class="t">' + (done ? '✅' : '⬜️') + ' ' + esc(x.t) + '</div>';
+    if (!done && x.docs && x.docs.length > 1) {
+      var hint = x.i === 1 ? (E.sel[0] ? '身分証明書（' + DOCS[E.sel[0]] + '）とは別の書類を選んでください' : '身分証明書とは別の書類を選んでください') : '使う書類を選んでください';
+      return '<div class="it col" id="' + id + '_r' + x.i + '"><div class="l">' + t + '<div class="d">' + hint + '</div></div><div class="docs">' +
+        x.docs.map(function (k) { return '<button class="gb" type="button" id="' + id + '_d' + x.i + k + '" data-i="' + x.i + '" data-d="' + k + '">' + DOCS[k] + '</button>'; }).join('') + '</div></div>';
+    }
+    var right = done ? '<span class="zumi">済み</span>'
+      : '<button class="gb ok" type="button" id="' + id + '_ok' + x.i + '" data-i="' + x.i + '"' + (x.docs ? ' data-d="' + x.docs[0] + '"' : '') + '>準備できた</button>';
+    return '<div class="it' + (done ? ' done' : '') + '" id="' + id + '_r' + x.i + '"><div class="l">' + t + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '</div>' + right + '</div>';
+  }).join('');
+  var nb = nextBtn(mode);
+  var foot = '<div class="cnt' + (all ? ' all' : '') + '" id="' + id + '_cnt">' + (all ? (nb.go === 'zoom' ? 'すべて準備できました。下のボタンから日時を選んでください。' : 'すべて準備できました。当日はよろしくお願いいたします。') : '準備できたもの ' + n + ' / ' + list.length) + '</div>' +
+    '<button class="fbtn" type="button" id="' + id + '_btn" data-go="' + nb.go + '" style="background:' + nb.color + '">' + nb.label + '</button>' +
+    (nb.note ? '<div class="note" id="' + id + '_note">' + nb.note + '</div>' : '');
+  return '<div class="bub" id="' + id + '"><div class="hd"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="bd">' + rows + '</div><div class="ft">' + foot + '</div></div>';
+}
+
+/* ---------- トーク ---------- */
+var clock = 10 * 60 + 2;
+function tm() { var t = clock++; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+var UM = 0;
+function addRow(html, me) {
+  var r = document.createElement('div'); r.className = 'row' + (me ? ' me' : '');
+  r.innerHTML = me ? '<span class="tm">既読<br>' + tm() + '</span>' + html : '<span class="av"></span>' + html + '<span class="tm">' + tm() + '</span>';
+  $('msgs').appendChild(r);
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+  return r;
+}
+function say(text) { return addRow('<div class="txt" id="um' + (++UM) + '">' + esc(text) + '</div>', true); }
+function welcome() {
+  $('msgs').innerHTML = '<div class="day"><span>今日</span></div>';
+  addRow('<div class="bub wl" id="w_card"><div class="bd"><b>友だち追加ありがとうございます</b><p>これからお申込みの方は、下のボタンから「お客様のご登録」をお願いします（約3分）。お申込みまでに準備するもののリストをお送りします。</p></div>' +
+    '<div class="ft"><button class="fbtn" type="button" id="w_btn" data-go="liff" style="background:#06c755">お客様のご登録</button>' +
+    '<div class="note" id="w_note">すでにご契約中の方は、ご契約時のお名前を漢字フルネームでこのトークにお送りください。</div></div></div>');
+}
+$('msgs').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.i != null && E) ready(Number(b.dataset.i), b.dataset.d || '');
+});
+function ready(i, d) {
+  var it = items().filter(function (x) { return x.i === i; })[0]; if (!it) return;
+  say(it.t + '：' + (d ? DOCS[d] + 'を準備しました' : '準備できました'));
+  if ((i === 0 || i === 1) && d) {
+    if (opts(i).indexOf(d) < 0) { addRow(listHtml(DOCS[d] + 'は、' + (i === 1 ? '身分証明書' : '住所証明書') + 'で使うため選べません。別の書類を選んでください', '', E.mode)); return; }
+    E.sel[i] = d;
+  }
+  E.checks[i] = true;
+  var all = items().every(function (x) { return E.checks[x.i]; });
+  addRow(listHtml(all ? 'ご準備ありがとうございます' : 'ありがとうございます。残りもご準備ください', '', E.mode));
+}
+
+/* ---------- 画面の切り替え ---------- */
+function go(where) {
+  if (where === 'liff') { $('lf').src = 'liff.html'; $('liff').classList.add('on'); return; }
+  var t = where === 'zoom'
+    ? ['Zoomの日時を選ぶ', 'ここで、Zoomの日時を選ぶ予約のページが開きます', '本物では、サポート担当とのZoomの日時を選んで予約します。予約すると、予約の内容がLINEに届きます。（練習用はここまでです）']
+    : ['積立申込サイト', 'ここで、積立申込サイトが開きます', '本物では、お名前・担当・紹介者が入った状態で開きます。担当アドバイザーと一緒に入力してください。（練習用はここまでです）'];
+  $('stubTitle').textContent = t[0]; $('stubH').textContent = t[1]; $('stubP').textContent = t[2];
+  $('stub').classList.add('on');
+}
+function closeAll() { $('liff').classList.remove('on'); $('stub').classList.remove('on'); }
+$('liffX').onclick = closeAll; $('stubX').onclick = closeAll; $('stubBack').onclick = closeAll;
+window.demoOpen = function (h) { go(h); };
+window.demoClose = closeAll;
+var pendingMsg = null;
+window.demoRegistered = function (r) {
+  // 本物と同じ順：準備リストが届いてから、登録画面がトークにお名前を送る
+  E = { name: r.name, intro: r.intro, adv: r.adv, passport: r.passport, benef: r.benef, docs: r.docs, mode: r.mode, checks: [false, false, false, false, false, false, false], sel: ['', ''] };
+  var sub = E.mode === 'b' ? '担当アドバイザーと一緒に、下のボタンから申込フォームを入力してください' : 'このあと、Zoomの日時を選んでください';
+  addRow(listHtml(E.name + '様　ご登録ありがとうございます。お申込みまでにご準備ください', sub, E.mode));
+};
+window.demoUserMsg = function (text) { if (text) say(text); };
+window.demoMode = function (m) { if (E) E.mode = m; };
+function reset() { closeAll(); E = null; FX = 0; UM = 0; clock = 10 * 60 + 2; $('lf').src = 'about:blank'; welcome(); }
+$('reset').onclick = reset;
+reset();
+
+/* ---------- 動画用：#shot=名前 でその場面まで進める ---------- */
+var SHOTS = {
+  talk0: [],
+  f0: ['open'], f1: ['open', 'name'], f2: ['open', 'name', 'cands'], f3: ['open', 'name', 'cands', 'pick'],
+  f4: ['open', 'name', 'cands', 'pick', 'adv', 'qs'], f5: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit'],
+  f6: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'modeA'],
+  talk1: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'close'],
+  talk2: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'close', 'd0L', 'clear'],
+  talk3: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'close', 'd0L', 'd1J', 'clear'],
+  talk4: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'close', 'd0L', 'd1J', 'k2', 'k3', 'k4', 'k5', 'k6', 'clear'],
+  stub: ['open', 'name', 'cands', 'pick', 'adv', 'qs', 'submit', 'apply']
+};
+function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+function until(fn, ms) { return new Promise(function (ok, ng) { var t0 = Date.now(); (function loop() { if (fn()) return ok(); if (Date.now() - t0 > (ms || 8000)) return ng(new Error('timeout')); setTimeout(loop, 60); })(); }); }
+function fd() { return $('lf').contentDocument; }
+function fset(id, v) { var el = fd().getElementById(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+function fradio(name, v) { var x = fd().querySelector('input[name=' + name + '][value="' + v + '"]'); x.checked = true; x.dispatchEvent(new Event('change', { bubbles: true })); }
+var STEP = {
+  open: function () { go('liff'); return until(function () { var d = fd(); return d && d.getElementById('enForm') && !d.getElementById('enForm').hidden; }); },
+  name: function () { fset('enName', '山田 花子'); fset('enKana', 'ヤマダ ハナコ'); },
+  cands: function () { fset('enIntro', '鈴木'); return until(function () { return fd().querySelectorAll('input[name=introc]').length === 2; }); },
+  pick: function () { fradio('introc', '0'); return until(function () { return !fd().getElementById('enIntroFixed').hidden && fd().querySelector('input[name=adv]'); }); },
+  adv: function () { fradio('adv', 'Z-003'); },
+  qs: function () { fradio('passport', 'いいえ'); fradio('benef', 'する'); fradio('docs', '手渡し'); },
+  submit: function () { fd().getElementById('enGo').click(); return until(function () { return !fd().getElementById('enMode').hidden; }); },
+  modeA: function () { fradio('mode', 'a'); return until(function () { return !fd().getElementById('enBook').hidden && /Zoom/.test(fd().getElementById('enBook').textContent); }); },
+  close: function () { closeAll(); },
+  clear: function () { var keep = $('msgs').querySelectorAll('.row'); for (var k = 0; k < keep.length - 2; k++) keep[k].remove(); },
+  apply: function () { go('apply'); }
+};
+['L', 'M', 'J'].forEach(function (k) { STEP['d0' + k] = function () { ready(0, k); }; STEP['d1' + k] = function () { ready(1, k); }; });
+[2, 3, 4, 5, 6].forEach(function (i) { STEP['k' + i] = function () { ready(i, ''); }; });
+
+function rectsOut() {
+  var out = {}, add = function (name, el, dy) { if (!el) return; var r = el.getBoundingClientRect(); if (r.width) out[name] = [r.left, r.top + (dy || 0), r.width, r.height].map(Math.round); };
+  document.querySelectorAll('[id]').forEach(function (el) { add(el.id, el); });
+  var bubs = $('msgs').querySelectorAll('.bub[id^=fx]');
+  if (bubs.length) {   // いちばん下の準備リストは L_ でも呼べる
+    var last = bubs[bubs.length - 1];
+    add('L_card', last);
+    last.querySelectorAll('[id]').forEach(function (el) { add('L_' + el.id.replace(/^fx\d+_/, ''), el); });
+  }
+  var ums = $('msgs').querySelectorAll('.me .txt'); if (ums.length) add('U_last', ums[ums.length - 1]);
+  if ($('liff').classList.contains('on')) {
+    var top = $('lf').getBoundingClientRect().top, d = fd();
+    d.querySelectorAll('[id]').forEach(function (el) { add('f_' + el.id, el, top); });
+    ['passport', 'benef', 'docs', 'adv', 'introc'].forEach(function (nm) {
+      var x = d.querySelector('input[name=' + nm + ']'); if (!x) return;
+      var box = x.closest('.chips'), lb = box.previousElementSibling;
+      var a = box.getBoundingClientRect(), b = lb && lb.classList.contains('lbl') ? lb.getBoundingClientRect() : a;
+      out['q_' + nm] = [Math.min(a.left, b.left), Math.min(a.top, b.top) + top, Math.max(a.right, b.right) - Math.min(a.left, b.left), a.bottom - Math.min(a.top, b.top)].map(Math.round);
+    });
+    d.querySelectorAll('input[name=mode]').forEach(function (x) { if (x.closest('label') && !x.closest('label').hidden) add('opt_' + x.value, x.closest('label'), top); });
+  }
+  out._h = Math.max(844, document.documentElement.scrollHeight);
+  return out;
+}
+var shot = (location.hash.match(/shot=(\w+)/) || [])[1];
+if (shot && SHOTS[shot]) {
+  document.body.classList.add('shot');
+  var seq = SHOTS[shot], p = Promise.resolve();
+  seq.forEach(function (s) { p = p.then(function () { return STEP[s](); }).then(function () { return wait(150); }); });
+  p.then(function () {
+    var liffOn = $('liff').classList.contains('on') && !$('stub').classList.contains('on');
+    if (liffOn) { document.body.classList.add('l'); var h = fd().documentElement.scrollHeight; $('lf').style.height = h + 'px'; $('lf').style.flex = 'none'; }
+    if ($('stub').classList.contains('on')) { $('liff').classList.remove('on'); document.body.classList.add('l'); $('stub').style.position = 'static'; $('phone').style.height = '844px'; }
+    return wait(300);
+  }).then(function () { window.RECTS = rectsOut(); window.SHOT_DONE = true; })
+    .catch(function (e) { window.SHOT_ERR = String(e); window.SHOT_DONE = true; });
+}
+</script>
+</body>
+</html>
