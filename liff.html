@@ -366,7 +366,9 @@
   function modeView() {
     var nx = en.next;
     $('enBook').hidden = !(nx && nx.url); if (nx && nx.label) $('enBook').textContent = nx.label;
-    $('enBNote').hidden = !(nx && nx.note); $('enBNote').textContent = nx && nx.note ? nx.note : '';
+    // b は選ぶところの説明（enBDesc）と同じ言い方になるので、ボタンの下には出さない（12/3）
+    var note = nx && nx.note && en.mode !== 'b' ? nx.note : '';
+    $('enBNote').hidden = !note; $('enBNote').textContent = note;
     $('enClose').hidden = !!(nx && nx.url);
   }
   document.querySelectorAll('input[name=mode]').forEach(function (x) {
