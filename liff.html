@@ -31,6 +31,7 @@
     { code: 'Z-012', name: '鈴木 一郎', advs: [{ code: 'Z-003', name: '佐藤 次郎' }, MK2] },
     { code: 'Z-020', name: '鈴木 一美', advs: [{ code: 'Z-003', name: '佐藤 次郎' }, MK2] }
   ];
+  var EXTRA = [];
   function norm(s) { return String(s || '').replace(/[\s　]/g, '').toUpperCase(); }
   function codeKey(s) { var m = norm(s).match(/^([A-Z]+)-?0*(\d+)$/); return m ? m[1] + '-' + m[2] : ''; }
   function next(mode) {
@@ -42,10 +43,14 @@
     if (b.action === 'entryLookup') {
       var q = norm(b.q), k = codeKey(b.q);
       var hit = INTROS.filter(function (c) { return k ? codeKey(c.code) === k : norm(c.name).indexOf(q) === 0; });
+      // 練習用：本物の代理店は探さない。見本にない名前・コードも、見本の人として見つかったことにする（自分の名前やコードで練習できるように）
+      if (!hit.length && k) { var kc = k.replace(/-(\d+)$/, function (m, n) { return '-' + ('00' + n).slice(-Math.max(3, n.length)); }); hit = [{ code: kc, name: '見本 一郎（' + kc + '）', advs: INTROS[0].advs }]; }
+      else if (!hit.length && q.length >= 3) hit = [{ code: 'Z-099', name: String(b.q).trim(), advs: INTROS[0].advs }];
+      EXTRA = EXTRA.concat(hit);
       return { ok: true, cands: hit };
     }
     if (b.action === 'entryRegister') {
-      var intro = INTROS.filter(function (c) { return c.code === b.r; })[0];
+      var intro = INTROS.concat(EXTRA).filter(function (c) { return c.code === b.r; }).pop();
       var advs = intro ? intro.advs : [MK2];
       var adv = advs.filter(function (a) { return a.code === b.a; })[0] || MK2;
       tell('demoRegistered', { name: b.name, kana: b.kana, intro: intro ? intro.name : b.introName, adv: adv.name,
