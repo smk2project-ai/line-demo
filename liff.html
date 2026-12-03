@@ -36,7 +36,7 @@
   function codeKey(s) { var m = norm(s).match(/^([A-Z]+)-?0*(\d+)$/); return m ? m[1] + '-' + m[2] : ''; }
   function next(mode) {
     return mode === 'a' ? { url: '#zoom', label: 'Zoomの日時を選ぶ', note: '' }
-      : { url: '#apply', label: '積立申込サイトを開く', note: '担当アドバイザーと一緒に入力してください' };
+      : { url: '#apply', label: '積立申込サイトを開く', note: '準備がそろったらお申込みください（そろっていなくても申し込めます）' };
   }
   function answer(b) {
     if (b.action === 'entryInfo') return { ok: true, intro: null, adv: null, advBook: false, advs: [MK2] };
